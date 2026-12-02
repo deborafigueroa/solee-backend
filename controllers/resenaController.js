@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Actividad = require("../models/Actividad");
 const Reserva = require("../models/Reserva");
 const Resena = require("../models/Resena");
+const { evaluarAscenso } = require("../utils/niveles");
 
 const recalcularCalificacion = async (actividadId) => {
   const actividad = await Actividad.findById(actividadId).select("serieId");
@@ -144,6 +145,7 @@ const crearResena = async (req, res) => {
     }
 
     await recalcularCalificacion(actividadId);
+    await evaluarAscenso(actividadId);
     res.status(201).json({
       _id: resena._id,
       calificacion: resena.calificacion,
@@ -177,6 +179,7 @@ const editarResena = async (req, res) => {
     await resena.save();
 
     await recalcularCalificacion(resena.actividadId);
+    await evaluarAscenso(resena.actividadId);
     res.status(200).json({
       _id: resena._id,
       calificacion: resena.calificacion,
