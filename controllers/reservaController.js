@@ -21,6 +21,11 @@ const crearReserva = async (req, res) => {
       return res.status(409).json({ mensaje: "Ya tienes una reserva para esta actividad" });
     }
 
+    const esPropia = await Actividad.exists({ _id: actividadId, organizadorId: req.usuario.userId });
+    if (esPropia) {
+      return res.status(403).json({ mensaje: "No puedes reservar tu propia actividad" });
+    }
+
     // Descuento atómico: solo ocurre si la actividad sigue activa, no empezó y quedan cupos
     const actividad = await Actividad.findOneAndUpdate(
       {
