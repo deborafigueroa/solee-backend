@@ -18,13 +18,24 @@ const generarToken = (usuario) =>
     { expiresIn: "24h" }
   );
 
+// Datos de la cuenta que se envían al frontend
+const usuarioPublico = (u) => ({
+  id: u._id,
+  nombre: u.nombre,
+  email: u.email,
+  rol: u.rol,
+  tipoCuenta: u.tipoCuenta,
+  rolesHabilitados: u.rolesHabilitados && u.rolesHabilitados.length ? u.rolesHabilitados : [u.rol],
+  nivelOrganizador: u.nivelOrganizador || null,
+});
+
 // POST /api/auth/register
 const registrar = async (req, res) => {
   try {
     const {
       nombre, email, password, confirmPassword, rol, rut,
       tipoCuenta = "persona", fechaNacimiento, telefono, comuna,
-      intereses = [], aceptaTerminos,
+      intereses = [], aceptaTerminos, codigoInvitacion,
     } = req.body;
 
     if (!nombre || !email || !password || !rol || !rut) {
@@ -33,6 +44,14 @@ const registrar = async (req, res) => {
     if (!["participante", "organizador"].includes(rol)) {
       return res.status(400).json({ mensaje: "Rol inválido" });
     }
+    // Beta: los organizadores solo pueden registrarse con un código de invitación
+    if (rol === "organizador" && process.env.BETA_ORGANIZADORES === "true") {
+      const esperado = process.env.CODIGO_INVITACION_ORGANIZADOR;
+      if (!esperado || String(codigoInvitacion || "").trim() !== esperado) {
+        return res.status(403).json({ mensaje: "Código de invitación inválido. El registro de organizadores es por invitación." });
+      }
+    }
+
     if (!["persona", "organizacion"].includes(tipoCuenta)) {
       return res.status(400).json({ mensaje: "Tipo de cuenta inválido" });
     }
@@ -98,6 +117,8 @@ const registrar = async (req, res) => {
       email: emailNorm,
       passwordHash,
       rol,
+      rolesHabilitados: [rol],
+      nivelOrganizador: rol === "organizador" ? "nuevo" : undefined,
       tipoCuenta,
       rut: rutNorm,
       fechaNacimiento: fecha,
@@ -110,13 +131,7 @@ const registrar = async (req, res) => {
     res.status(201).json({
       mensaje: "Usuario registrado exitosamente",
       token: generarToken(nuevoUsuario),
-      usuario: {
-        id: nuevoUsuario._id,
-        nombre: nuevoUsuario.nombre,
-        email: nuevoUsuario.email,
-        rol: nuevoUsuario.rol,
-        tipoCuenta: nuevoUsuario.tipoCuenta,
-      },
+      usuario: usuarioPublico(nuevoUsuario),
     });
   } catch (error) {
     if (error.code === 11000) {
@@ -152,18 +167,47 @@ const login = async (req, res) => {
     res.status(200).json({
       mensaje: "Login exitoso",
       token: generarToken(usuario),
-      usuario: {
-        id: usuario._id,
-        nombre: usuario.nombre,
-        email: usuario.email,
-        rol: usuario.rol,
-        tipoCuenta: usuario.tipoCuenta,
-      },
+      usuario: usuarioPublico(usuario)
     });
   } catch (error) {
     console.error("Error en login:", error);
     res.status(500).json({ mensaje: "Error interno del servidor" });
   }
 };
+// POST /api/auth/cambiar-rol (requiere token)
+const cambiarRol = async (req, res) => {
+  try {
+    const { rol } = req.body;
+    if (!["participante", "organizador"].includes(rol)) {
+      return res.status(400).json({ mensaje: "Rol inválido" });
+    }
 
-module.exports = { registrar, login };
+    const usuario = await Usuario.findById(req.usuario.userId);
+    if (!usuario || !usuario.activo) {
+      return res.status(404).json({ mensaje: "Usuario no encontrado" });
+    }
+
+    const habilitados = usuario.rolesHabilitados && usuario.rolesHabilitados.length
+      ? usuario.rolesHabilitados
+      : [usuario.rol];
+    if (!habilitados.includes(rol)) {
+      return res.status(403).json({ mensaje: "Todavía no tienes habilitado ese modo" });
+    }
+
+    if (usuario.rol !== rol) {
+      usuario.rol = rol;
+      await usuario.save();
+    }
+
+    res.status(200).json({
+      mensaje: "Modo cambiado",
+      token: generarToken(usuario),
+      usuario: usuarioPublico(usuario),
+    });
+  } catch (error) {
+    console.error("Error cambiando de rol:", error);
+    res.status(500).json({ mensaje: "Error interno del servidor" });
+  }
+};
+
+module.exports = { registrar, login, cambiarRol };
