@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Actividad = require("../models/Actividad");
 const Reserva = require("../models/Reserva");
+const { adjuntarOrganizador, verificarLimitesNuevo } = require("../utils/niveles");
 const {notificarNuevaActividad, notificarCambioActividad, notificarEliminacion} = require("../services/notificaciones");
 
 const CAMPOS_EDITABLES = [
@@ -94,11 +95,11 @@ const buscarActividades = async (req, res) => {
         actividades = [...cercanas, ...sinUbicacion];
       }
 
-      return res.status(200).json({ total: actividades.length, actividades });
+      return res.status(200).json({ total: actividades.length, actividades: await adjuntarOrganizador(actividades) });
     }
 
     const actividades = await Actividad.find(filtros).limit(20).sort({ fechaInicio: 1 });
-    res.status(200).json({ total: actividades.length, actividades });
+    res.status(200).json({ total: actividades.length, actividades: await adjuntarOrganizador(actividades) });
   } catch (error) {
     console.error("Error en búsqueda de actividades:", error);
     res.status(500).json({ mensaje: "Error interno del servidor" });
@@ -124,7 +125,8 @@ const obtenerActividad = async (req, res) => {
       }
     }
 
-    res.status(200).json(actividad);
+    const [conOrganizador] = await adjuntarOrganizador([actividad]);
+    res.status(200).json(conOrganizador);
   } catch (error) {
     console.error("Error obteniendo actividad:", error);
     res.status(500).json({ mensaje: "Error interno del servidor" });
@@ -150,6 +152,12 @@ const crearActividad = async (req, res) => {
     if (new Date(datos.fechaFin) < new Date(datos.fechaInicio)) {
       return res.status(400).json({ mensaje: "La fecha de término no puede ser anterior al inicio" });
     }
+
+    const limite = await verificarLimitesNuevo(req.usuario.userId, {
+      cupoMaximo: datos.cupoMaximo,
+      publica: datos.estado === "activa",
+    });
+    if (limite) return res.status(403).json({ mensaje: limite });
 
     const nuevaActividad = await Actividad.create(datos);
     if (nuevaActividad.estado === "activa") notificarNuevaActividad(nuevaActividad);
@@ -232,6 +240,14 @@ const actualizarActividad = async (req, res) => {
       cambios.cupoMaximo = nuevoMaximo;
       cambios.cuposDisponibles = nuevoMaximo - reservados;
     }
+
+    const publicaAhora = actividad.estado !== "activa" && cambios.estado === "activa";
+    const limite = await verificarLimitesNuevo(req.usuario.userId, {
+      cupoMaximo: cambios.cupoMaximo,
+      publica: publicaAhora,
+      serieId: actividad.serieId || actividad._id,
+    });
+    if (limite) return res.status(403).json({ mensaje: limite });
 
     actividad.set(cambios);
 
@@ -410,6 +426,13 @@ const crearActividadesMultiples = async (req, res) => {
       base.calificacionPromedio = origen.calificacionPromedio || 0;
       base.totalResenas = origen.totalResenas || 0;
     }    
+
+    const limite = await verificarLimitesNuevo(req.usuario.userId, {
+      cupoMaximo: base.cupoMaximo,
+      publica: base.estado === "activa",
+      serieId: serieId || undefined,
+    });
+    if (limite) return res.status(403).json({ mensaje: limite });
 
     // Se valida todo antes de guardar, para no crear solo una parte
     const documentos = periodos.map((p) => new Actividad({ ...base, ...p }));
