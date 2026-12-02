@@ -1,5 +1,6 @@
 const bcrypt = require("bcryptjs");
 const Usuario = require("../models/Usuario");
+const { rolesDe, resumenAsistencias } = require("../utils/niveles");
 
 const enmascararRut = (rut) => {
   if (!rut) return null;
@@ -14,6 +15,8 @@ const construirPerfil = (u) => ({
   email: u.email,
   rol: u.rol,
   tipoCuenta: u.tipoCuenta || "persona",
+  rolesHabilitados: rolesDe(u),
+  nivelOrganizador: u.nivelOrganizador || null,
   rut: enmascararRut(u.rut),
   fechaNacimiento: u.tipoCuenta === "organizacion" ? null : u.fechaNacimiento || null,
   telefono: u.telefono || "",
@@ -128,4 +131,81 @@ const cambiarContrasena = async (req, res) => {
   }
 };
 
-module.exports = { obtenerPerfil, actualizarPerfil, cambiarContrasena };
+// GET /api/perfil/organizador/requisito
+const requisitoOrganizador = async (req, res) => {
+  try {
+    const usuario = await Usuario.findById(req.usuario.userId);
+    if (!usuario || !usuario.activo) {
+      return res.status(404).json({ mensaje: "Usuario no encontrado" });
+    }
+    const resumen = await resumenAsistencias(usuario._id);
+    res.status(200).json({ habilitado: rolesDe(usuario).includes("organizador"), ...resumen });
+  } catch (error) {
+    console.error("Error obteniendo requisito de organizador:", error);
+    res.status(500).json({ mensaje: "Error interno del servidor" });
+  }
+};
+
+// POST /api/perfil/organizador/activar
+const activarOrganizador = async (req, res) => {
+  try {
+    const usuario = await Usuario.findById(req.usuario.userId);
+    if (!usuario || !usuario.activo) {
+      return res.status(404).json({ mensaje: "Usuario no encontrado" });
+    }
+
+    const habilitados = rolesDe(usuario);
+    if (habilitados.includes("organizador")) {
+      return res.status(409).json({ mensaje: "Ya tienes habilitado el modo organizador" });
+    }
+
+    // Siempre se revisa en el servidor, nunca se confía en el frontend
+    const resumen = await resumenAsistencias(usuario._id);
+    if (!resumen.elegible) {
+      return res.status(403).json({
+        mensaje: `Para organizar necesitas asistir a ${resumen.requeridas} actividades de al menos ${resumen.organizadoresRequeridos} organizadores distintos.`,
+        ...resumen,
+      });
+    }
+
+    usuario.rolesHabilitados = [...habilitados, "organizador"];
+    usuario.nivelOrganizador = usuario.nivelOrganizador || "nuevo";
+    await usuario.save();
+
+    res.status(200).json(construirPerfil(usuario));
+  } catch (error) {
+    console.error("Error activando modo organizador:", error);
+    res.status(500).json({ mensaje: "Error interno del servidor" });
+  }
+};
+
+// POST /api/perfil/participante/activar (sin requisitos, solo cuentas de persona)
+const activarParticipante = async (req, res) => {
+  try {
+    const usuario = await Usuario.findById(req.usuario.userId);
+    if (!usuario || !usuario.activo) {
+      return res.status(404).json({ mensaje: "Usuario no encontrado" });
+    }
+    if (usuario.tipoCuenta === "organizacion") {
+      return res.status(403).json({ mensaje: "Las cuentas de organización no pueden participar en actividades" });
+    }
+
+    const habilitados = rolesDe(usuario);
+    if (habilitados.includes("participante")) {
+      return res.status(409).json({ mensaje: "Ya tienes habilitado el modo participante" });
+    }
+
+    usuario.rolesHabilitados = [...habilitados, "participante"];
+    await usuario.save();
+
+    res.status(200).json(construirPerfil(usuario));
+  } catch (error) {
+    console.error("Error activando modo participante:", error);
+    res.status(500).json({ mensaje: "Error interno del servidor" });
+  }
+};
+
+module.exports = {
+  obtenerPerfil, actualizarPerfil, cambiarContrasena,
+  requisitoOrganizador, activarOrganizador, activarParticipante,
+};
