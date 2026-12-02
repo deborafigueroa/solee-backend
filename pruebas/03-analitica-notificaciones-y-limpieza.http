@@ -496,3 +496,203 @@ POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 { "email": "qa.part1@solee.com", "password": "{{clave}}" }
+
+############################################################
+# 7. NIVELES DE ORGANIZADOR, MODO DUAL Y BETA
+############################################################
+
+### 7.1 Login participante con pocas asistencias
+# @name n7Part2
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "qa.nuevo@solee.com", "password": "Prueba1234" }
+
+### 7.2 Requisito -> 200, elegible false
+GET {{baseUrl}}/perfil/organizador/requisito
+Authorization: Bearer {{n7Part2.response.body.$.token}}
+
+### 7.3 Activar organizador sin cumplir el requisito -> 403
+POST {{baseUrl}}/perfil/organizador/activar
+Authorization: Bearer {{n7Part2.response.body.$.token}}
+
+### 7.4 Cambiar a un modo no habilitado -> 403
+POST {{baseUrl}}/auth/cambiar-rol
+Content-Type: application/json
+Authorization: Bearer {{n7Part2.response.body.$.token}}
+
+{ "rol": "organizador" }
+
+### 7.5 Login participante con 3 asistencias de 2 organizadores
+# @name n7Part1
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "qa.part1@solee.com", "password": "Prueba1234" }
+
+### 7.6 Requisito -> 200, elegible true
+GET {{baseUrl}}/perfil/organizador/requisito
+Authorization: Bearer {{n7Part1.response.body.$.token}}
+
+### 7.7 Activar organizador -> 200, rolesHabilitados con organizador y nivelOrganizador "nuevo"
+POST {{baseUrl}}/perfil/organizador/activar
+Authorization: Bearer {{n7Part1.response.body.$.token}}
+
+### 7.8 Activar de nuevo -> 409
+POST {{baseUrl}}/perfil/organizador/activar
+Authorization: Bearer {{n7Part1.response.body.$.token}}
+
+### 7.9 Cambiar a modo organizador -> 200, token nuevo con rol organizador
+# @name n7ModoOrg
+POST {{baseUrl}}/auth/cambiar-rol
+Content-Type: application/json
+Authorization: Bearer {{n7Part1.response.body.$.token}}
+
+{ "rol": "organizador" }
+
+### 7.10 Organizador nuevo con cupo sobre 15 -> 403
+POST {{baseUrl}}/actividades
+Content-Type: application/json
+Authorization: Bearer {{n7ModoOrg.response.body.$.token}}
+
+{
+  "titulo": "QA cupo excedido",
+  "descripcion": "Debe rechazarse por limite de organizador nuevo",
+  "disciplina": "música",
+  "nivel": "todos los niveles",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 20,
+  "fechaInicio": "2027-01-20T15:00:00.000Z",
+  "fechaFin": "2027-01-20T17:00:00.000Z",
+  "horario": "tarde"
+}
+
+### 7.11 Primera actividad activa -> 201
+# @name n7A1
+POST {{baseUrl}}/actividades
+Content-Type: application/json
+Authorization: Bearer {{n7ModoOrg.response.body.$.token}}
+
+{
+  "titulo": "QA nivel nuevo 1",
+  "descripcion": "Primera actividad del organizador nuevo",
+  "disciplina": "música",
+  "nivel": "todos los niveles",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 10,
+  "fechaInicio": "2027-01-20T15:00:00.000Z",
+  "fechaFin": "2027-01-20T17:00:00.000Z",
+  "horario": "tarde"
+}
+
+### 7.12 Segunda actividad activa -> 201
+POST {{baseUrl}}/actividades
+Content-Type: application/json
+Authorization: Bearer {{n7ModoOrg.response.body.$.token}}
+
+{
+  "titulo": "QA nivel nuevo 2",
+  "descripcion": "Segunda actividad del organizador nuevo",
+  "disciplina": "danza",
+  "nivel": "todos los niveles",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 10,
+  "fechaInicio": "2027-01-21T15:00:00.000Z",
+  "fechaFin": "2027-01-21T17:00:00.000Z",
+  "horario": "tarde"
+}
+
+### 7.13 Tercera actividad activa -> 403 (maximo 2 series activas)
+POST {{baseUrl}}/actividades
+Content-Type: application/json
+Authorization: Bearer {{n7ModoOrg.response.body.$.token}}
+
+{
+  "titulo": "QA nivel nuevo 3",
+  "descripcion": "Debe rechazarse por limite de organizador nuevo",
+  "disciplina": "teatro",
+  "nivel": "todos los niveles",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 10,
+  "fechaInicio": "2027-01-22T15:00:00.000Z",
+  "fechaFin": "2027-01-22T17:00:00.000Z",
+  "horario": "tarde"
+}
+
+### 7.14 Tercera como borrador -> 201 (los borradores no cuentan)
+POST {{baseUrl}}/actividades
+Content-Type: application/json
+Authorization: Bearer {{n7ModoOrg.response.body.$.token}}
+
+{
+  "titulo": "QA nivel nuevo borrador",
+  "descripcion": "Borrador, no cuenta para el limite",
+  "disciplina": "teatro",
+  "nivel": "todos los niveles",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 10,
+  "fechaInicio": "2027-01-22T15:00:00.000Z",
+  "fechaFin": "2027-01-22T17:00:00.000Z",
+  "horario": "tarde",
+  "estado": "borrador"
+}
+
+### 7.15 El detalle incluye al organizador con su nivel -> 200, organizador.nivel "nuevo"
+GET {{baseUrl}}/actividades/{{n7A1.response.body._id}}
+
+### 7.16 Volver a modo participante -> 200
+# @name n7ModoPart
+POST {{baseUrl}}/auth/cambiar-rol
+Content-Type: application/json
+Authorization: Bearer {{n7Part1.response.body.$.token}}
+
+{ "rol": "participante" }
+
+### 7.17 Reservar una actividad propia -> 403
+POST {{baseUrl}}/reservas
+Content-Type: application/json
+Authorization: Bearer {{n7ModoPart.response.body.$.token}}
+
+{ "actividadId": "{{n7A1.response.body._id}}" }
+
+### 7.18 Registro de organizador sin codigo (con BETA_ORGANIZADORES=true) -> 403
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "nombre": "QA Sin Codigo",
+  "email": "qa.sincodigo@solee.com",
+  "password": "Prueba1234",
+  "confirmPassword": "Prueba1234",
+  "rol": "organizador",
+  "rut": "18.181.818-8",
+  "fechaNacimiento": "1995-03-10",
+  "aceptaTerminos": true
+}
+
+### 7.19 Organizador directo activa el modo participante -> 200
+# @name n7QaOrg
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "qa.org@solee.com", "password": "Prueba1234" }
+
+###
+POST {{baseUrl}}/perfil/participante/activar
+Authorization: Bearer {{n7QaOrg.response.body.$.token}}
+
+### 7.20 Cuenta de organizacion no puede activar modo participante -> 403
+# @name n7QaOrg2
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "qa.org2@solee.com", "password": "Prueba1234" }
+
+###
+POST {{baseUrl}}/perfil/participante/activar
+Authorization: Bearer {{n7QaOrg2.response.body.$.token}}
