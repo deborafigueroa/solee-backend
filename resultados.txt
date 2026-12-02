@@ -1,0 +1,2214 @@
+Need to install the following packages:
+httpyac@6.16.7
+Ok to proceed? (y) 
+---------------------
+
+=== 0.1 Salud -> esperado 200 con "bd": "conectada" ===
+
+GET http://localhost:5000/api/health
+=> 200 (10 ms, 270 B)
+--------------------- C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http  --
+
+---------------------
+
+=== 1.1 Organizador persona natural -> esperado 201 (409 si ya existe) ===
+
+POST http://localhost:5000/api/auth/register
+=> 409 (79 ms, 261 B)
+
+---------------------
+
+=== 1.2 Participante 1 con intereses -> esperado 201 (409 si ya existe) ===
+
+POST http://localhost:5000/api/auth/register
+=> 409 (60 ms, 261 B)
+
+---------------------
+
+=== 1.3 Participante 2 -> esperado 201 (409 si ya existe) ===
+
+POST http://localhost:5000/api/auth/register
+=> 409 (202 ms, 261 B)
+
+---------------------
+
+=== 1.4 Organizacion, sin fecha de nacimiento -> esperado 201 (409 si ya existe) ===
+
+POST http://localhost:5000/api/auth/register
+=> 409 (193 ms, 261 B)
+
+---------------------
+
+=== 1.5 Correo duplicado -> esperado 409 "Este correo ya esta registrado" ===
+
+POST http://localhost:5000/api/auth/register
+=> 409 (185 ms, 261 B)
+
+---------------------
+
+=== 1.6 RUT duplicado con otro correo -> esperado 409 "Ya existe una cuenta con este RUT" ===
+
+POST http://localhost:5000/api/auth/register
+=> 409 (193 ms, 263 B)
+
+---------------------
+
+=== 1.7 RUT con digito verificador incorrecto -> esperado 400 ===
+
+POST http://localhost:5000/api/auth/register
+=> 400 (2 ms, 260 B)
+
+---------------------
+
+=== 1.8 Contrasena debil -> esperado 400 ===
+
+POST http://localhost:5000/api/auth/register
+=> 400 (2 ms, 302 B)
+
+---------------------
+
+=== 1.9 Menor de edad -> esperado 400 "Debes ser mayor de 18 anos" ===
+
+POST http://localhost:5000/api/auth/register
+=> 400 (2 ms, 274 B)
+
+---------------------
+
+=== 1.10 Sin aceptar el tratamiento de datos (Ley 19.628) -> esperado 400 ===
+
+POST http://localhost:5000/api/auth/register
+=> 400 (1 ms, 278 B)
+
+---------------------
+
+=== 2.1 Login organizador -> esperado 200 con token ===
+
+POST http://localhost:5000/api/auth/login
+=> 200 (445 ms, 635 B)
+
+---------------------
+
+=== 2.2 Login participante 1 -> esperado 200 ===
+
+POST http://localhost:5000/api/auth/login
+=> 200 (416 ms, 647 B)
+
+---------------------
+
+=== 2.3 Login participante 2 -> esperado 200 ===
+
+POST http://localhost:5000/api/auth/login
+=> 200 (430 ms, 647 B)
+
+---------------------
+
+=== 2.4 Login organizacion -> esperado 200 ===
+
+POST http://localhost:5000/api/auth/login
+=> 200 (623 ms, 640 B)
+
+---------------------
+
+=== 2.5 Contrasena incorrecta -> esperado 401 "Credenciales invalidas" ===
+
+POST http://localhost:5000/api/auth/login
+=> 401 (567 ms, 253 B)
+
+---------------------
+
+=== 2.6 Correo que no existe -> esperado 401 con el mismo mensaje ===
+
+POST http://localhost:5000/api/auth/login
+=> 401 (264 ms, 253 B)
+
+---------------------
+
+=== 3.1 Sin token -> esperado 401 ===
+
+POST http://localhost:5000/api/actividades
+=> 401 (? ms, 252 B)
+
+---------------------
+
+=== 3.2 Como participante -> esperado 403 ===
+
+POST {{baseUrl}}/actividades
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "titulo": "QA rol equivocado" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:250:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:250:40)
+
+---------------------
+
+=== 3.3 Presencial con ubicacion -> esperado 201, estado "activa" ===
+
+POST {{baseUrl}}/actividades
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "titulo": "QA Clase de danza",
+  "descripcion": "Actividad de prueba presencial.",
+  "disciplina": "danza",
+  "nivel": "principiante",
+  "modalidad": "presencial",
+  "precio": 0,
+  "cupoMaximo": 5,
+  "ubicacion": { "type": "Point", "coordinates": [-70.6180, -33.4372] },
+  "direccionTexto": "Parque Bustamante, Providencia",
+  "instrucciones": "Entrada por el costado norte del parque.",
+  "horario": "tarde",
+  "fechaInicio": "{{$datetime iso8601 48 h}}",
+  "fechaFin": "{{$datetime iso8601 50 h}}"
+}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:258:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:258:38)
+
+---------------------
+
+=== 3.4 Presencial sin ubicacion -> esperado 400 "requieren ubicacion" ===
+
+POST {{baseUrl}}/actividades
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "titulo": "QA sin ubicacion",
+  "descripcion": "Prueba",
+  "disciplina": "danza",
+  "nivel": "principiante",
+  "modalidad": "presencial",
+  "precio": 0,
+  "cupoMaximo": 5,
+  "direccionTexto": "Sin pin",
+  "horario": "tarde",
+  "fechaInicio": "{{$datetime iso8601 48 h}}",
+  "fechaFin": "{{$datetime iso8601 50 h}}"
+}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:279:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:279:38)
+
+---------------------
+
+=== 3.5 Campos obligatorios faltantes -> esperado 400 ===
+
+POST {{baseUrl}}/actividades
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "titulo": "QA incompleta" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:298:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:298:38)
+
+---------------------
+
+=== 3.6 Disciplina fuera de la lista -> esperado 400 ===
+
+POST {{baseUrl}}/actividades
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "titulo": "QA disciplina invalida",
+  "descripcion": "Prueba",
+  "disciplina": "cocina",
+  "nivel": "principiante",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 5,
+  "direccionTexto": "Zoom",
+  "horario": "tarde",
+  "fechaInicio": "{{$datetime iso8601 48 h}}",
+  "fechaFin": "{{$datetime iso8601 50 h}}"
+}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:305:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:305:38)
+
+---------------------
+
+=== 3.7 Termino anterior al inicio -> esperado 400 ===
+
+POST {{baseUrl}}/actividades
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "titulo": "QA fechas invertidas",
+  "descripcion": "Prueba",
+  "disciplina": "tejido",
+  "nivel": "principiante",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 5,
+  "direccionTexto": "Zoom",
+  "horario": "tarde",
+  "fechaInicio": "{{$datetime iso8601 50 h}}",
+  "fechaFin": "{{$datetime iso8601 48 h}}"
+}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:324:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:324:38)
+
+---------------------
+
+=== 3.8 Virtual enviando una ubicacion -> esperado 201 y la respuesta NO trae "ubicacion" ===
+
+POST {{baseUrl}}/actividades
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "titulo": "QA Taller virtual de tejido",
+  "descripcion": "Actividad de prueba virtual.",
+  "disciplina": "tejido",
+  "nivel": "todos los niveles",
+  "modalidad": "virtual",
+  "precio": 5000,
+  "cupoMaximo": 10,
+  "ubicacion": { "type": "Point", "coordinates": [-70.6693, -33.4489] },
+  "direccionTexto": "Zoom",
+  "horario": "noche",
+  "fechaInicio": "{{$datetime iso8601 72 h}}",
+  "fechaFin": "{{$datetime iso8601 74 h}}"
+}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:344:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:344:38)
+
+---------------------
+
+=== 4.1 Crear borrador -> esperado 201 con estado "borrador" ===
+
+POST {{baseUrl}}/actividades
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "titulo": "QA Borrador de escritura",
+  "descripcion": "Actividad de prueba en borrador.",
+  "disciplina": "escritura",
+  "nivel": "todos los niveles",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 10,
+  "direccionTexto": "Zoom",
+  "horario": "tarde",
+  "estado": "borrador",
+  "fechaInicio": "{{$datetime iso8601 96 h}}",
+  "fechaFin": "{{$datetime iso8601 98 h}}"
+}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:369:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:369:38)
+
+---------------------
+
+=== 4.2 El borrador no aparece en la busqueda -> esperado: NO esta "QA Borrador de escritura" ===
+
+GET http://localhost:5000/api/actividades?disciplina=escritura
+=> 200 (63 ms, 244 B)
+
+---------------------
+
+=== 4.3 Detalle del borrador sin sesion -> esperado 404 ===
+
+GET {{baseUrl}}/actividades/{{actBorrador.response.body.$._id}}
+[-] actBorrador is not defined (ReferenceError: actBorrador is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:390:20)
+[-] actBorrador is not defined (ReferenceError: actBorrador is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:390:20)
+
+---------------------
+
+=== 4.4 Detalle del borrador por su duena -> esperado 200 ===
+
+GET {{baseUrl}}/actividades/{{actBorrador.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+[-] actBorrador is not defined (ReferenceError: actBorrador is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:393:20)
+[-] actBorrador is not defined (ReferenceError: actBorrador is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:393:20)
+
+---------------------
+
+=== 4.5 Publicar el borrador -> esperado 200 con estado "activa" ===
+
+PUT {{baseUrl}}/actividades/{{actBorrador.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "estado": "activa" }
+[-] actBorrador is not defined (ReferenceError: actBorrador is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:397:20)
+[-] actBorrador is not defined (ReferenceError: actBorrador is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:397:20)
+
+---------------------
+
+=== 4.6 Ya publicado aparece en la busqueda -> esperado: SI esta "QA Borrador de escritura" ===
+
+GET http://localhost:5000/api/actividades?disciplina=escritura
+=> 200 (61 ms, 244 B)
+
+---------------------
+
+=== 5.1 Id mal formado -> esperado 404 ===
+
+GET http://localhost:5000/api/actividades/abc123
+=> 404 (1 ms, 253 B)
+
+---------------------
+
+=== 5.2 Sin filtros -> esperado 200 ===
+
+GET http://localhost:5000/api/actividades
+=> 200 (71 ms, 3.11 kB)
+
+---------------------
+
+=== 5.3 Por disciplina -> esperado 200, solo "danza" ===
+
+GET http://localhost:5000/api/actividades?disciplina=danza
+=> 200 (60 ms, 244 B)
+
+---------------------
+
+=== 5.4 Nivel y modalidad combinados -> esperado 200, incluye "QA Clase de danza" ===
+
+GET http://localhost:5000/api/actividades?nivel=principiante&modalidad=presencial
+=> 200 (61 ms, 919 B)
+
+---------------------
+
+=== 5.5 Solo gratuitas -> esperado 200, todas con precio 0 ===
+
+GET http://localhost:5000/api/actividades?precioMin=0&precioMax=0
+=> 200 (61 ms, 3.11 kB)
+
+---------------------
+
+=== 5.6 Por horario -> esperado 200, todas de la tarde ===
+
+GET http://localhost:5000/api/actividades?horario=tarde
+=> 200 (61 ms, 3.11 kB)
+
+---------------------
+
+=== 5.7 Radio de 3 km cerca del Parque Bustamante -> esperado 200, incluye la danza con "distanciaMetros" pequeno y NO las virtuales ===
+
+GET http://localhost:5000/api/actividades?lat=-33.4372&lng=-70.6180&radioKm=3
+=> 200 (64 ms, 2.5 kB)
+
+---------------------
+
+=== 5.8 Solo ordenar por cercania (sin radio) -> esperado 200, presenciales primero y virtuales al final ===
+
+GET http://localhost:5000/api/actividades?lat=-33.4372&lng=-70.6180
+=> 200 (125 ms, 3.17 kB)
+
+---------------------
+
+=== 5.9 Coordenadas invalidas -> esperado 400 ===
+
+GET http://localhost:5000/api/actividades?lat=abc&lng=-70.6180
+=> 400 (1 ms, 250 B)
+
+---------------------
+
+=== 5.10 Calificacion minima invalida -> esperado 400 ===
+
+GET http://localhost:5000/api/actividades?calificacionMin=9
+=> 400 (1 ms, 261 B)
+
+---------------------
+
+=== 6.1 Mis actividades sin token -> esperado 401 ===
+
+GET http://localhost:5000/api/actividades/mis-actividades
+=> 401 (1 ms, 252 B)
+
+---------------------
+
+=== 6.2 Mis actividades como participante -> esperado 403 ===
+
+GET {{baseUrl}}/actividades/mis-actividades
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:449:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:449:40)
+
+---------------------
+
+=== 6.3 Mis actividades como organizador -> esperado 200, con las actividades QA ===
+
+GET {{baseUrl}}/actividades/mis-actividades
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:453:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:453:38)
+
+---------------------
+
+=== 6.4 Editar sin token -> esperado 401 ===
+
+PUT {{baseUrl}}/actividades/{{actPresencial.response.body.$._id}}
+Content-Type: application/json
+
+{ "precio": 9000 }
+[-] actPresencial is not defined (ReferenceError: actPresencial is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:456:20)
+[-] actPresencial is not defined (ReferenceError: actPresencial is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:456:20)
+
+---------------------
+
+=== 6.5 Editar con otro organizador -> esperado 403 ===
+
+PUT {{baseUrl}}/actividades/{{actPresencial.response.body.$._id}}
+Authorization: Bearer {{loginOrg2.response.body.$.token}}
+Content-Type: application/json
+
+{ "precio": 9000 }
+[-] actPresencial is not defined (ReferenceError: actPresencial is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:462:20)
+[-] actPresencial is not defined (ReferenceError: actPresencial is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:462:20)
+
+---------------------
+
+=== 6.6 Editar siendo la duena -> esperado 200 con el precio y titulo nuevos ===
+
+PUT {{baseUrl}}/actividades/{{actPresencial.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "precio": 9000, "titulo": "QA Clase de danza (actualizada)" }
+[-] actPresencial is not defined (ReferenceError: actPresencial is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:469:20)
+[-] actPresencial is not defined (ReferenceError: actPresencial is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:469:20)
+
+---------------------
+
+=== 6.7 Estado invalido -> esperado 400 ===
+
+PUT {{baseUrl}}/actividades/{{actPresencial.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "estado": "eliminada" }
+[-] actPresencial is not defined (ReferenceError: actPresencial is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:476:20)
+[-] actPresencial is not defined (ReferenceError: actPresencial is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:476:20)
+
+---------------------
+
+=== 6.8 Pausar -> esperado 200 con estado "pausada" ===
+
+PUT {{baseUrl}}/actividades/{{actPresencial.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "estado": "pausada" }
+[-] actPresencial is not defined (ReferenceError: actPresencial is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:483:20)
+[-] actPresencial is not defined (ReferenceError: actPresencial is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:483:20)
+
+---------------------
+
+=== 6.9 La pausada no aparece en la busqueda -> esperado: NO esta la danza QA ===
+
+GET http://localhost:5000/api/actividades?disciplina=danza
+=> 200 (62 ms, 244 B)
+
+---------------------
+
+=== 6.10 Reactivar -> esperado 200 con estado "activa" ===
+
+PUT {{baseUrl}}/actividades/{{actPresencial.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "estado": "activa" }
+[-] actPresencial is not defined (ReferenceError: actPresencial is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:493:20)
+[-] actPresencial is not defined (ReferenceError: actPresencial is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:493:20)
+
+---------------------
+
+=== 6.11 Pasar la virtual a presencial SIN ubicacion -> esperado 400 ===
+
+PUT {{baseUrl}}/actividades/{{actVirtual.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "modalidad": "presencial" }
+[-] actVirtual is not defined (ReferenceError: actVirtual is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:500:20)
+[-] actVirtual is not defined (ReferenceError: actVirtual is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:500:20)
+
+---------------------
+
+=== 6.12 Pasar la virtual a presencial CON ubicacion -> esperado 200 y la respuesta trae "ubicacion" ===
+
+PUT {{baseUrl}}/actividades/{{actVirtual.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "modalidad": "presencial",
+  "direccionTexto": "Plaza Nunoa, Nunoa",
+  "ubicacion": { "type": "Point", "coordinates": [-70.5970, -33.4560] }
+}
+[-] actVirtual is not defined (ReferenceError: actVirtual is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:507:20)
+[-] actVirtual is not defined (ReferenceError: actVirtual is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:507:20)
+
+---------------------
+
+=== 6.13 Volver a virtual -> esperado 200 y la respuesta ya NO trae "ubicacion" ===
+
+PUT {{baseUrl}}/actividades/{{actVirtual.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "modalidad": "virtual", "direccionTexto": "Zoom" }
+[-] actVirtual is not defined (ReferenceError: actVirtual is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:518:20)
+[-] actVirtual is not defined (ReferenceError: actVirtual is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\01-auth-y-actividades.http:518:20)
+
+---------------------
+
+=== 0.1 Organizador -> esperado 200 ===
+
+POST http://localhost:5000/api/auth/login
+=> 200 (309 ms, 635 B)
+--------------------- C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http  --
+
+---------------------
+
+=== 0.2 Participante 1 -> esperado 200 ===
+
+POST http://localhost:5000/api/auth/login
+=> 200 (307 ms, 647 B)
+
+---------------------
+
+=== 0.3 Participante 2 -> esperado 200 ===
+
+POST http://localhost:5000/api/auth/login
+=> 200 (308 ms, 647 B)
+
+---------------------
+
+=== 0.4 Otro organizador -> esperado 200 ===
+
+POST http://localhost:5000/api/auth/login
+=> 200 (300 ms, 640 B)
+
+---------------------
+
+=== 1.1 Actividad con UN solo cupo -> esperado 201, cuposDisponibles 1 ===
+
+POST {{baseUrl}}/actividades
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "titulo": "QA Cupo unico",
+  "descripcion": "Actividad de prueba con un solo cupo.",
+  "disciplina": "fotografía",
+  "nivel": "todos los niveles",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 1,
+  "direccionTexto": "Zoom",
+  "horario": "tarde",
+  "fechaInicio": "{{$datetime iso8601 48 h}}",
+  "fechaFin": "{{$datetime iso8601 50 h}}"
+}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:64:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:64:38)
+
+---------------------
+
+=== 1.2 Reservar sin token -> esperado 401 ===
+
+POST {{baseUrl}}/reservas
+Content-Type: application/json
+
+{ "actividadId": "{{actCupo.response.body.$._id}}" }
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:84:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:84:20)
+
+---------------------
+
+=== 1.3 Reservar como organizador -> esperado 403 ===
+
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actCupo.response.body.$._id}}" }
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:91:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:91:20)
+
+---------------------
+
+=== 1.4 Id invalido -> esperado 400 ===
+
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "abc123" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:96:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:96:40)
+
+---------------------
+
+=== 1.5 Actividad que no existe -> esperado 404 ===
+
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "000000000000000000000000" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:103:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:103:40)
+
+---------------------
+
+=== 1.6 Reservar el unico cupo (participante 1) -> esperado 201 con codigoQR y cuposDisponibles 0 ===
+
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actCupo.response.body.$._id}}" }
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:113:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:113:20)
+
+---------------------
+
+=== 1.7 Reservar la misma otra vez -> esperado 409 "Ya tienes una reserva" ===
+
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actCupo.response.body.$._id}}" }
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:120:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:120:20)
+
+---------------------
+
+=== 1.8 Otro participante sin cupos -> esperado 409 "sin cupos disponibles" ===
+
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actCupo.response.body.$._id}}" }
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:127:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:127:20)
+
+---------------------
+
+=== 1.9 El detalle muestra cuposDisponibles 0 ===
+
+GET {{baseUrl}}/actividades/{{actCupo.response.body.$._id}}
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:130:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:130:20)
+
+---------------------
+
+=== 1.10 Mis reservas del participante 1 -> esperado 200 con la actividad dentro y "miResena": null ===
+
+GET {{baseUrl}}/reservas/mis-reservas
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:134:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:134:40)
+
+---------------------
+
+=== 1.11 Mis reservas como organizador -> esperado 403 ===
+
+GET {{baseUrl}}/reservas/mis-reservas
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:138:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:138:38)
+
+---------------------
+
+=== 1.12 Cancelar la reserva de otra persona -> esperado 404 ===
+
+PUT {{baseUrl}}/reservas/{{resP1.response.body.$.reserva.id}}/cancelar
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+[-] resP1 is not defined (ReferenceError: resP1 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:141:20)
+[-] resP1 is not defined (ReferenceError: resP1 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:141:20)
+
+---------------------
+
+=== 1.13 Cancelar mi reserva -> esperado 200, estado "cancelada" ===
+
+PUT {{baseUrl}}/reservas/{{resP1.response.body.$.reserva.id}}/cancelar
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+[-] resP1 is not defined (ReferenceError: resP1 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:145:20)
+[-] resP1 is not defined (ReferenceError: resP1 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:145:20)
+
+---------------------
+
+=== 1.14 Cancelar de nuevo -> esperado 409 ===
+
+PUT {{baseUrl}}/reservas/{{resP1.response.body.$.reserva.id}}/cancelar
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+[-] resP1 is not defined (ReferenceError: resP1 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:149:20)
+[-] resP1 is not defined (ReferenceError: resP1 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:149:20)
+
+---------------------
+
+=== 1.15 El cupo se devolvio: cuposDisponibles 1 ===
+
+GET {{baseUrl}}/actividades/{{actCupo.response.body.$._id}}
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:153:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:153:20)
+
+---------------------
+
+=== 1.16 Ahora el participante 2 si puede reservar -> esperado 201 ===
+
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actCupo.response.body.$._id}}" }
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:161:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:161:20)
+
+---------------------
+
+=== 1.17 El participante 1 vuelve a intentar -> esperado 409 sin cupos (lo ocupa el participante 2) ===
+
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actCupo.response.body.$._id}}" }
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:168:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:168:20)
+
+---------------------
+
+=== 1.18 Actividad pausada para probar que no se puede reservar -> esperado 201 ===
+
+POST {{baseUrl}}/actividades
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "titulo": "QA Pausada",
+  "descripcion": "Actividad de prueba que se pausa.",
+  "disciplina": "otros",
+  "nivel": "todos los niveles",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 3,
+  "direccionTexto": "Zoom",
+  "horario": "noche",
+  "fechaInicio": "{{$datetime iso8601 72 h}}",
+  "fechaFin": "{{$datetime iso8601 74 h}}"
+}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:174:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:174:38)
+
+---------------------
+
+=== 1.19 Pausarla -> esperado 200 ===
+
+PUT {{baseUrl}}/actividades/{{actPausada.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "estado": "pausada" }
+[-] actPausada is not defined (ReferenceError: actPausada is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:191:20)
+[-] actPausada is not defined (ReferenceError: actPausada is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:191:20)
+
+---------------------
+
+=== 1.20 Reservar una pausada -> esperado 409 "La actividad no esta disponible" ===
+
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actPausada.response.body.$._id}}" }
+[-] actPausada is not defined (ReferenceError: actPausada is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:202:20)
+[-] actPausada is not defined (ReferenceError: actPausada is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:202:20)
+
+---------------------
+
+=== 2.1 Inscritos de la actividad por su duena -> esperado 200: P2 "confirmada" y P1 "cancelada", solo nombre y correo ===
+
+GET {{baseUrl}}/reservas/actividad/{{actCupo.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:209:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:209:20)
+
+---------------------
+
+=== 2.2 Inscritos de una actividad ajena -> esperado 403 ===
+
+GET {{baseUrl}}/reservas/actividad/{{actCupo.response.body.$._id}}
+Authorization: Bearer {{loginOrg2.response.body.$.token}}
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:213:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:213:20)
+
+---------------------
+
+=== 2.3 Inscritos como participante -> esperado 403 ===
+
+GET {{baseUrl}}/reservas/actividad/{{actCupo.response.body.$._id}}
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:217:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:217:20)
+
+---------------------
+
+=== 2.4 Inscritos sin token -> esperado 401 ===
+
+GET {{baseUrl}}/reservas/actividad/{{actCupo.response.body.$._id}}
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:221:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:221:20)
+
+---------------------
+
+=== 2.5 Id invalido -> esperado 404 ===
+
+GET {{baseUrl}}/reservas/actividad/abc123
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:225:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:225:38)
+
+---------------------
+
+=== 3.1 Marcar asistencia ANTES de que comience -> esperado 409 ===
+
+PUT {{baseUrl}}/reservas/{{resP2.response.body.$.reserva.id}}/asistencia
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "estado": "asistió" }
+[-] resP2 is not defined (ReferenceError: resP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:232:20)
+[-] resP2 is not defined (ReferenceError: resP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:232:20)
+
+---------------------
+
+=== 3.2 Mover la actividad al pasado -> esperado 200 ===
+
+PUT {{baseUrl}}/actividades/{{actCupo.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "fechaInicio": "2026-01-10T15:00:00.000Z",
+  "fechaFin": "2026-01-10T17:00:00.000Z"
+}
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:239:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:239:20)
+
+---------------------
+
+=== 3.3 Cancelar una reserva de una actividad que ya comenzo -> esperado 409 ===
+
+PUT {{baseUrl}}/reservas/{{resP2.response.body.$.reserva.id}}/cancelar
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+[-] resP2 is not defined (ReferenceError: resP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:249:20)
+[-] resP2 is not defined (ReferenceError: resP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:249:20)
+
+---------------------
+
+=== 3.4 Reservar una actividad que ya comenzo -> esperado 409 "La actividad ya comenzo" ===
+
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actCupo.response.body.$._id}}" }
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:257:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:257:20)
+
+---------------------
+
+=== 3.5 Asistencia sin token -> esperado 401 ===
+
+PUT {{baseUrl}}/reservas/{{resP2.response.body.$.reserva.id}}/asistencia
+Content-Type: application/json
+
+{ "estado": "asistió" }
+[-] resP2 is not defined (ReferenceError: resP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:260:20)
+[-] resP2 is not defined (ReferenceError: resP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:260:20)
+
+---------------------
+
+=== 3.6 Asistencia como participante -> esperado 403 ===
+
+PUT {{baseUrl}}/reservas/{{resP2.response.body.$.reserva.id}}/asistencia
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+Content-Type: application/json
+
+{ "estado": "asistió" }
+[-] resP2 is not defined (ReferenceError: resP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:266:20)
+[-] resP2 is not defined (ReferenceError: resP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:266:20)
+
+---------------------
+
+=== 3.7 Asistencia por un organizador que no es el dueno -> esperado 403 ===
+
+PUT {{baseUrl}}/reservas/{{resP2.response.body.$.reserva.id}}/asistencia
+Authorization: Bearer {{loginOrg2.response.body.$.token}}
+Content-Type: application/json
+
+{ "estado": "asistió" }
+[-] resP2 is not defined (ReferenceError: resP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:273:20)
+[-] resP2 is not defined (ReferenceError: resP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:273:20)
+
+---------------------
+
+=== 3.8 Estado invalido -> esperado 400 ===
+
+PUT {{baseUrl}}/reservas/{{resP2.response.body.$.reserva.id}}/asistencia
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "estado": "cancelada" }
+[-] resP2 is not defined (ReferenceError: resP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:280:20)
+[-] resP2 is not defined (ReferenceError: resP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:280:20)
+
+---------------------
+
+=== 3.9 Reserva que no existe -> esperado 404 ===
+
+PUT {{baseUrl}}/reservas/000000000000000000000000/asistencia
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "estado": "asistió" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:289:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:289:38)
+
+---------------------
+
+=== 3.10 Reserva cancelada -> esperado 409 "Esta reserva esta cancelada" ===
+
+PUT {{baseUrl}}/reservas/{{resP1.response.body.$.reserva.id}}/asistencia
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "estado": "asistió" }
+[-] resP1 is not defined (ReferenceError: resP1 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:294:20)
+[-] resP1 is not defined (ReferenceError: resP1 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:294:20)
+
+---------------------
+
+=== 3.11 Marcar "no asistio" -> esperado 200 ===
+
+PUT {{baseUrl}}/reservas/{{resP2.response.body.$.reserva.id}}/asistencia
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "estado": "no asistió" }
+[-] resP2 is not defined (ReferenceError: resP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:301:20)
+[-] resP2 is not defined (ReferenceError: resP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:301:20)
+
+---------------------
+
+=== 3.12 Corregir a "asistio" -> esperado 200, estado "asistió" ===
+
+PUT {{baseUrl}}/reservas/{{resP2.response.body.$.reserva.id}}/asistencia
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "estado": "asistió" }
+[-] resP2 is not defined (ReferenceError: resP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:308:20)
+[-] resP2 is not defined (ReferenceError: resP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:308:20)
+
+---------------------
+
+=== 3.13 Los inscritos reflejan la asistencia -> esperado 200, P2 "asistió" ===
+
+GET {{baseUrl}}/reservas/actividad/{{actCupo.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:315:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:315:20)
+
+---------------------
+
+=== 4.1 Resenar sin haber asistido (participante 1, reserva cancelada) -> esperado 403 ===
+
+POST {{baseUrl}}/resenas
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actCupo.response.body.$._id}}", "calificacion": 5 }
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:327:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:327:20)
+
+---------------------
+
+=== 4.2 Resenar sin token -> esperado 401 ===
+
+POST {{baseUrl}}/resenas
+Content-Type: application/json
+
+{ "actividadId": "{{actCupo.response.body.$._id}}", "calificacion": 5 }
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:333:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:333:20)
+
+---------------------
+
+=== 4.3 Resenar como organizador -> esperado 403 ===
+
+POST {{baseUrl}}/resenas
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actCupo.response.body.$._id}}", "calificacion": 5 }
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:340:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:340:20)
+
+---------------------
+
+=== 4.4 Calificacion fuera de rango -> esperado 400 ===
+
+POST {{baseUrl}}/resenas
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actCupo.response.body.$._id}}", "calificacion": 7 }
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:347:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:347:20)
+
+---------------------
+
+=== 4.5 Calificacion no entera -> esperado 400 ===
+
+POST {{baseUrl}}/resenas
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actCupo.response.body.$._id}}", "calificacion": 3.5 }
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:354:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:354:20)
+
+---------------------
+
+=== 4.6 Resenar habiendo asistido -> esperado 201 ===
+
+POST {{baseUrl}}/resenas
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actCupo.response.body.$._id}}", "calificacion": 5, "comentario": "Muy buena experiencia" }
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:362:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:362:20)
+
+---------------------
+
+=== 4.7 Segunda resena de la misma persona -> esperado 409 ===
+
+POST {{baseUrl}}/resenas
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actCupo.response.body.$._id}}", "calificacion": 4 }
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:369:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:369:20)
+
+---------------------
+
+=== 4.8 Listado publico, sin sesion -> esperado 200: promedio 5, total 1, puedeResenar false, autor solo con el primer nombre ===
+
+GET {{baseUrl}}/resenas/actividad/{{actCupo.response.body.$._id}}
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:372:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:372:20)
+
+---------------------
+
+=== 4.9 Listado como participante 2 -> esperado 200: puedeResenar true y "miResena" con datos ===
+
+GET {{baseUrl}}/resenas/actividad/{{actCupo.response.body.$._id}}
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:375:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:375:20)
+
+---------------------
+
+=== 4.10 Listado como participante 1 -> esperado 200: puedeResenar false y "miResena": null ===
+
+GET {{baseUrl}}/resenas/actividad/{{actCupo.response.body.$._id}}
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:379:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:379:20)
+
+---------------------
+
+=== 4.11 Editar una resena ajena -> esperado 404 ===
+
+PUT {{baseUrl}}/resenas/{{resenaP2.response.body.$._id}}
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "calificacion": 1 }
+[-] resenaP2 is not defined (ReferenceError: resenaP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:383:20)
+[-] resenaP2 is not defined (ReferenceError: resenaP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:383:20)
+
+---------------------
+
+=== 4.12 Editar mi resena -> esperado 200 ===
+
+PUT {{baseUrl}}/resenas/{{resenaP2.response.body.$._id}}
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+Content-Type: application/json
+
+{ "calificacion": 4, "comentario": "Muy buena, pero empezo tarde" }
+[-] resenaP2 is not defined (ReferenceError: resenaP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:390:20)
+[-] resenaP2 is not defined (ReferenceError: resenaP2 is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:390:20)
+
+---------------------
+
+=== 4.13 El promedio se recalculo -> esperado calificacionPromedio 4 y totalResenas 1 ===
+
+GET {{baseUrl}}/actividades/{{actCupo.response.body.$._id}}
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:397:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:397:20)
+
+---------------------
+
+=== 4.14 Listado de una actividad que no existe -> esperado 404 ===
+
+GET http://localhost:5000/api/resenas/actividad/000000000000000000000000
+=> 404 (62 ms, 253 B)
+
+---------------------
+
+=== 5.1 Crear tres fechas de una vez -> esperado 201, total 3 y las tres con el mismo serieId ===
+
+POST {{baseUrl}}/actividades/multiples
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "titulo": "QA Serie semanal",
+  "descripcion": "Actividad de prueba que se repite.",
+  "disciplina": "cerámica",
+  "nivel": "principiante",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 10,
+  "direccionTexto": "Zoom",
+  "horario": "tarde",
+  "estado": "activa",
+  "fechas": [
+    { "fechaInicio": "{{$datetime iso8601 120 h}}", "fechaFin": "{{$datetime iso8601 122 h}}" },
+    { "fechaInicio": "{{$datetime iso8601 288 h}}", "fechaFin": "{{$datetime iso8601 290 h}}" },
+    { "fechaInicio": "{{$datetime iso8601 456 h}}", "fechaFin": "{{$datetime iso8601 458 h}}" }
+  ]
+}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:410:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:410:38)
+
+---------------------
+
+=== 5.2 Sin token -> esperado 401 ===
+
+POST http://localhost:5000/api/actividades/multiples
+=> 401 (1 ms, 252 B)
+
+---------------------
+
+=== 5.3 Como participante -> esperado 403 ===
+
+POST {{baseUrl}}/actividades/multiples
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "fechas": [] }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:439:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:439:40)
+
+---------------------
+
+=== 5.4 Mas de 12 fechas -> esperado 400 ===
+
+POST {{baseUrl}}/actividades/multiples
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "fechas": [1,2,3,4,5,6,7,8,9,10,11,12,13] }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:446:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:446:38)
+
+---------------------
+
+=== 5.5 Fechas repetidas -> esperado 400 ===
+
+POST {{baseUrl}}/actividades/multiples
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "titulo": "QA fechas repetidas",
+  "descripcion": "Prueba",
+  "disciplina": "danza",
+  "nivel": "principiante",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 5,
+  "direccionTexto": "Zoom",
+  "horario": "noche",
+  "fechas": [
+    { "fechaInicio": "{{$datetime iso8601 100 h}}", "fechaFin": "{{$datetime iso8601 102 h}}" },
+    { "fechaInicio": "{{$datetime iso8601 100 h}}", "fechaFin": "{{$datetime iso8601 103 h}}" }
+  ]
+}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:453:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:453:38)
+
+---------------------
+
+=== 5.6 Termino anterior al inicio -> esperado 400 ===
+
+POST {{baseUrl}}/actividades/multiples
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "titulo": "QA fechas invertidas",
+  "descripcion": "Prueba",
+  "disciplina": "danza",
+  "nivel": "principiante",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 5,
+  "direccionTexto": "Zoom",
+  "horario": "noche",
+  "fechas": [
+    { "fechaInicio": "{{$datetime iso8601 102 h}}", "fechaFin": "{{$datetime iso8601 100 h}}" }
+  ]
+}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:474:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:474:38)
+
+---------------------
+
+=== 5.7 Publicar una fecha que ya paso -> esperado 400 "No se pueden publicar fechas que ya pasaron" ===
+
+POST {{baseUrl}}/actividades/multiples
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "titulo": "QA fecha pasada",
+  "descripcion": "Prueba",
+  "disciplina": "danza",
+  "nivel": "principiante",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 5,
+  "direccionTexto": "Zoom",
+  "horario": "noche",
+  "estado": "activa",
+  "fechas": [
+    { "fechaInicio": "2026-01-10T15:00:00.000Z", "fechaFin": "2026-01-10T17:00:00.000Z" }
+  ]
+}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:494:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:494:38)
+
+---------------------
+
+=== 5.8 Duplicar la actividad que tiene resena (misma serie) -> esperado 201, serieId igual al id del original ===
+
+POST {{baseUrl}}/actividades/multiples
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "origenId": "{{actCupo.response.body.$._id}}",
+  "mismaSerie": true,
+  "titulo": "QA Cupo unico",
+  "descripcion": "Actividad de prueba con un solo cupo.",
+  "disciplina": "fotografía",
+  "nivel": "todos los niveles",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 1,
+  "direccionTexto": "Zoom",
+  "horario": "tarde",
+  "estado": "activa",
+  "fechas": [
+    { "fechaInicio": "{{$datetime iso8601 168 h}}", "fechaFin": "{{$datetime iso8601 170 h}}" }
+  ]
+}
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:519:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:519:20)
+
+---------------------
+
+=== 5.9 La copia hereda la calificacion -> esperado calificacionPromedio 4 y totalResenas 1, sin que nadie la haya reseñado ===
+
+GET {{baseUrl}}/actividades/{{copiaConSerie.response.body.$.actividades[0]._id}}
+[-] copiaConSerie is not defined (ReferenceError: copiaConSerie is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:537:20)
+[-] copiaConSerie is not defined (ReferenceError: copiaConSerie is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:537:20)
+
+---------------------
+
+=== 5.10 El original quedo enlazado -> esperado "serieId" igual a su propio "_id" ===
+
+GET {{baseUrl}}/actividades/{{actCupo.response.body.$._id}}
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:540:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:540:20)
+
+---------------------
+
+=== 5.11 Las resenas de la copia incluyen la del original -> esperado total 1, ediciones 2, y la resena con "deEstaFecha": false ===
+
+GET {{baseUrl}}/resenas/actividad/{{copiaConSerie.response.body.$.actividades[0]._id}}
+[-] copiaConSerie is not defined (ReferenceError: copiaConSerie is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:543:20)
+[-] copiaConSerie is not defined (ReferenceError: copiaConSerie is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:543:20)
+
+---------------------
+
+=== 5.12 La copia entra en el filtro de calificacion -> esperado: aparece "QA Cupo unico" con promedio 4 ===
+
+GET http://localhost:5000/api/actividades?calificacionMin=4
+=> 200 (61 ms, 244 B)
+
+---------------------
+
+=== 5.13 Duplicar SIN enlazar -> esperado 201, sin serieId y sin calificacion heredada ===
+
+POST {{baseUrl}}/actividades/multiples
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "origenId": "{{actCupo.response.body.$._id}}",
+  "mismaSerie": false,
+  "titulo": "QA Cupo unico (otra actividad)",
+  "descripcion": "Actividad de prueba con un solo cupo.",
+  "disciplina": "fotografía",
+  "nivel": "todos los niveles",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 1,
+  "direccionTexto": "Zoom",
+  "horario": "tarde",
+  "estado": "activa",
+  "fechas": [
+    { "fechaInicio": "{{$datetime iso8601 200 h}}", "fechaFin": "{{$datetime iso8601 202 h}}" }
+  ]
+}
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:555:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:555:20)
+
+---------------------
+
+=== 5.14 Duplicar una actividad ajena -> esperado 404 ===
+
+POST {{baseUrl}}/actividades/multiples
+Authorization: Bearer {{loginOrg2.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "origenId": "{{actCupo.response.body.$._id}}",
+  "titulo": "QA copia ajena",
+  "descripcion": "Prueba",
+  "disciplina": "fotografía",
+  "nivel": "todos los niveles",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 1,
+  "direccionTexto": "Zoom",
+  "horario": "tarde",
+  "fechas": [
+    { "fechaInicio": "{{$datetime iso8601 210 h}}", "fechaFin": "{{$datetime iso8601 212 h}}" }
+  ]
+}
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:578:20)
+[-] actCupo is not defined (ReferenceError: actCupo is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:578:20)
+
+---------------------
+
+=== 5.15 Duplicar una actividad que no existe -> esperado 404 ===
+
+POST {{baseUrl}}/actividades/multiples
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "origenId": "000000000000000000000000",
+  "titulo": "QA copia fantasma",
+  "descripcion": "Prueba",
+  "disciplina": "fotografía",
+  "nivel": "todos los niveles",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 1,
+  "direccionTexto": "Zoom",
+  "horario": "tarde",
+  "fechas": [
+    { "fechaInicio": "{{$datetime iso8601 210 h}}", "fechaFin": "{{$datetime iso8601 212 h}}" }
+  ]
+}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:596:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\02-reservas-asistencia-resenas.http:596:38)
+
+---------------------
+
+=== 0.1 Organizador -> esperado 200 ===
+
+POST http://localhost:5000/api/auth/login
+=> 200 (292 ms, 635 B)
+--------------------- C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http  --
+
+---------------------
+
+=== 0.2 Participante 1 -> esperado 200 ===
+
+POST http://localhost:5000/api/auth/login
+=> 200 (297 ms, 647 B)
+
+---------------------
+
+=== 0.3 Participante 2 -> esperado 200 ===
+
+POST http://localhost:5000/api/auth/login
+=> 200 (308 ms, 647 B)
+
+---------------------
+
+=== 0.4 Otro organizador -> esperado 200 ===
+
+POST http://localhost:5000/api/auth/login
+=> 200 (298 ms, 640 B)
+
+---------------------
+
+=== 1.1 Actividad para medir visitas -> esperado 201 ===
+
+POST {{baseUrl}}/actividades
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "titulo": "QA Para medir visitas",
+  "descripcion": "Actividad de prueba para contar visualizaciones.",
+  "disciplina": "otros",
+  "nivel": "todos los niveles",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 5,
+  "direccionTexto": "Zoom",
+  "horario": "tarde",
+  "fechaInicio": "{{$datetime iso8601 48 h}}",
+  "fechaFin": "{{$datetime iso8601 50 h}}"
+}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:63:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:63:38)
+
+---------------------
+
+=== 1.2 Registrar vista sin token -> esperado 401 ===
+
+POST {{baseUrl}}/analiticas/vistas
+Content-Type: application/json
+
+{ "actividadId": "{{actVisitas.response.body.$._id}}" }
+[-] actVisitas is not defined (ReferenceError: actVisitas is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:83:20)
+[-] actVisitas is not defined (ReferenceError: actVisitas is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:83:20)
+
+---------------------
+
+=== 1.3 Registrar vista como organizador -> esperado 403 (las visitas de organizadores no cuentan) ===
+
+POST {{baseUrl}}/analiticas/vistas
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actVisitas.response.body.$._id}}" }
+[-] actVisitas is not defined (ReferenceError: actVisitas is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:90:20)
+[-] actVisitas is not defined (ReferenceError: actVisitas is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:90:20)
+
+---------------------
+
+=== 1.4 Id invalido -> esperado 400 ===
+
+POST {{baseUrl}}/analiticas/vistas
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "abc123" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:95:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:95:40)
+
+---------------------
+
+=== 1.5 Actividad que no existe -> esperado 204 (no registra nada y no revela que no existe) ===
+
+POST {{baseUrl}}/analiticas/vistas
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "000000000000000000000000" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:102:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:102:40)
+
+---------------------
+
+=== 1.6 Vista del participante 1 -> esperado 204 ===
+
+POST {{baseUrl}}/analiticas/vistas
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actVisitas.response.body.$._id}}" }
+[-] actVisitas is not defined (ReferenceError: actVisitas is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:111:20)
+[-] actVisitas is not defined (ReferenceError: actVisitas is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:111:20)
+
+---------------------
+
+=== 1.7 La misma persona otra vez, dentro de los 30 minutos -> esperado 204, pero NO suma ===
+
+POST {{baseUrl}}/analiticas/vistas
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actVisitas.response.body.$._id}}" }
+[-] actVisitas is not defined (ReferenceError: actVisitas is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:118:20)
+[-] actVisitas is not defined (ReferenceError: actVisitas is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:118:20)
+
+---------------------
+
+=== 1.8 Vista del participante 2 -> esperado 204 ===
+
+POST {{baseUrl}}/analiticas/vistas
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actVisitas.response.body.$._id}}" }
+[-] actVisitas is not defined (ReferenceError: actVisitas is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:125:20)
+[-] actVisitas is not defined (ReferenceError: actVisitas is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:125:20)
+
+---------------------
+
+=== 1.9 Resumen del organizador -> esperado 200: en "porActividad" el id de esta actividad vale 2 (no 3) ===
+
+GET {{baseUrl}}/analiticas/organizador
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:129:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:129:38)
+
+---------------------
+
+=== 1.10 Resumen sin token -> esperado 401 ===
+
+GET http://localhost:5000/api/analiticas/organizador
+=> 401 (? ms, 252 B)
+
+---------------------
+
+=== 1.11 Resumen como participante -> esperado 403 ===
+
+GET {{baseUrl}}/analiticas/organizador
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:136:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:136:40)
+
+---------------------
+
+=== 1.12 Resumen de OTRO organizador -> esperado 200 y "porActividad" NO trae el id de la actividad de qa.org ===
+
+GET {{baseUrl}}/analiticas/organizador
+Authorization: Bearer {{loginOrg2.response.body.$.token}}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:140:39)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:140:39)
+
+---------------------
+
+=== 1.13 Crear un borrador -> esperado 201, estado "borrador" ===
+
+POST {{baseUrl}}/actividades
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "titulo": "QA Borrador sin visitas",
+  "descripcion": "Los borradores no cuentan visitas.",
+  "disciplina": "otros",
+  "nivel": "todos los niveles",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 5,
+  "direccionTexto": "Zoom",
+  "horario": "tarde",
+  "estado": "borrador",
+  "fechaInicio": "{{$datetime iso8601 96 h}}",
+  "fechaFin": "{{$datetime iso8601 98 h}}"
+}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:146:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:146:38)
+
+---------------------
+
+=== 1.14 Vista de un borrador -> esperado 204 ===
+
+POST {{baseUrl}}/analiticas/vistas
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actBorradorVisitas.response.body.$._id}}" }
+[-] actBorradorVisitas is not defined (ReferenceError: actBorradorVisitas is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:168:20)
+[-] actBorradorVisitas is not defined (ReferenceError: actBorradorVisitas is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:168:20)
+
+---------------------
+
+=== 1.15 El borrador no suma -> esperado 200 y "porActividad" NO trae el id del borrador ===
+
+GET {{baseUrl}}/analiticas/organizador
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:172:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:172:38)
+
+---------------------
+
+=== 2.1 Preferencias sin token -> esperado 401 ===
+
+GET http://localhost:5000/api/notificaciones/preferencias
+=> 401 (? ms, 252 B)
+
+---------------------
+
+=== 2.2 Preferencias del participante 1 -> esperado 200 con intereses ["teatro","música"] y "servicioActivo": true si Firebase esta activo ===
+
+GET {{baseUrl}}/notificaciones/preferencias
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:183:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:183:40)
+
+---------------------
+
+=== 2.3 Preferencias del organizador -> esperado 200 con "intereses": [] ===
+
+GET {{baseUrl}}/notificaciones/preferencias
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:187:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:187:38)
+
+---------------------
+
+=== 2.4 Cambiar disciplinas de interes -> esperado 200 con ["danza","teatro"] ===
+
+PUT {{baseUrl}}/notificaciones/intereses
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "intereses": ["danza", "teatro", "danza"] }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:192:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:192:40)
+
+---------------------
+
+=== 2.5 Disciplina que no existe -> esperado 400 ===
+
+PUT {{baseUrl}}/notificaciones/intereses
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "intereses": ["cocina"] }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:199:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:199:40)
+
+---------------------
+
+=== 2.6 Los intereses no son una lista -> esperado 400 ===
+
+PUT {{baseUrl}}/notificaciones/intereses
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "intereses": "teatro" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:206:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:206:40)
+
+---------------------
+
+=== 2.7 Un organizador no puede cambiar intereses -> esperado 403 ===
+
+PUT {{baseUrl}}/notificaciones/intereses
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "intereses": ["teatro"] }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:213:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:213:38)
+
+---------------------
+
+=== 2.8 Dejar los intereses como estaban -> esperado 200 con ["teatro","música"] ===
+
+PUT {{baseUrl}}/notificaciones/intereses
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "intereses": ["teatro", "música"] }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:220:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:220:40)
+
+---------------------
+
+=== 2.9 Identificador de dispositivo demasiado corto -> esperado 400 ===
+
+POST {{baseUrl}}/notificaciones/suscribir
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "token": "corto" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:227:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:227:40)
+
+---------------------
+
+=== 2.10 Registrar un dispositivo de prueba (participante 1) -> esperado 200 ===
+
+POST {{baseUrl}}/notificaciones/suscribir
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "token": "{{tokenFalso}}" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:234:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:234:40)
+
+---------------------
+
+=== 2.11 Estado del dispositivo para el participante 1 -> esperado 200 con "registrado": true ===
+
+POST {{baseUrl}}/notificaciones/estado
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "token": "{{tokenFalso}}" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:241:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:241:40)
+
+---------------------
+
+=== 2.12 El mismo dispositivo en OTRA cuenta (participante 2) -> esperado 200 ===
+
+POST {{baseUrl}}/notificaciones/suscribir
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+Content-Type: application/json
+
+{ "token": "{{tokenFalso}}" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:248:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:248:40)
+
+---------------------
+
+=== 2.13 El participante 1 ya no lo tiene -> esperado 200 con "registrado": false (un dispositivo pertenece a una sola cuenta) ===
+
+POST {{baseUrl}}/notificaciones/estado
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "token": "{{tokenFalso}}" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:255:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:255:40)
+
+---------------------
+
+=== 2.14 El participante 2 si lo tiene -> esperado 200 con "registrado": true ===
+
+POST {{baseUrl}}/notificaciones/estado
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+Content-Type: application/json
+
+{ "token": "{{tokenFalso}}" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:262:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:262:40)
+
+---------------------
+
+=== 2.15 Desactivar el dispositivo (participante 2) -> esperado 200 ===
+
+POST {{baseUrl}}/notificaciones/desuscribir
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+Content-Type: application/json
+
+{ "token": "{{tokenFalso}}" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:269:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:269:40)
+
+---------------------
+
+=== 2.16 Ya no esta registrado -> esperado 200 con "registrado": false ===
+
+POST {{baseUrl}}/notificaciones/estado
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+Content-Type: application/json
+
+{ "token": "{{tokenFalso}}" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:276:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:276:40)
+
+---------------------
+
+=== 2.17 Notificacion de prueba sin dispositivos -> esperado 409 (503 si Firebase no esta activo en el servidor) ===
+
+POST {{baseUrl}}/notificaciones/prueba
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:282:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:282:40)
+
+---------------------
+
+=== 2.18 Notificacion de prueba sin token -> esperado 401 ===
+
+POST http://localhost:5000/api/notificaciones/prueba
+=> 401 (1 ms, 252 B)
+
+---------------------
+
+=== 3.1 Actividad con reservas -> esperado 201 ===
+
+POST {{baseUrl}}/actividades
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "titulo": "QA Para eliminar",
+  "descripcion": "Actividad de prueba que se elimina con reservas.",
+  "disciplina": "teatro",
+  "nivel": "todos los niveles",
+  "modalidad": "virtual",
+  "precio": 0,
+  "cupoMaximo": 3,
+  "direccionTexto": "Zoom",
+  "horario": "noche",
+  "fechaInicio": "{{$datetime iso8601 72 h}}",
+  "fechaFin": "{{$datetime iso8601 74 h}}"
+}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:295:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:295:38)
+
+---------------------
+
+=== 3.2 Reserva del participante 1 -> esperado 201 ===
+
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actEliminar.response.body.$._id}}" }
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:317:20)
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:317:20)
+
+---------------------
+
+=== 3.3 Reserva del participante 2 -> esperado 201 ===
+
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actEliminar.response.body.$._id}}" }
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:324:20)
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:324:20)
+
+---------------------
+
+=== 3.4 Eliminar con otro organizador -> esperado 403 ===
+
+DELETE {{baseUrl}}/actividades/{{actEliminar.response.body.$._id}}
+Authorization: Bearer {{loginOrg2.response.body.$.token}}
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:327:20)
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:327:20)
+
+---------------------
+
+=== 3.5 Eliminar como participante -> esperado 403 ===
+
+DELETE {{baseUrl}}/actividades/{{actEliminar.response.body.$._id}}
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:331:20)
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:331:20)
+
+---------------------
+
+=== 3.6 Eliminar sin token -> esperado 401 ===
+
+DELETE {{baseUrl}}/actividades/{{actEliminar.response.body.$._id}}
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:335:20)
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:335:20)
+
+---------------------
+
+=== 3.7 Eliminar siendo la duena -> esperado 200 con "reservasCanceladas": 2 ===
+
+DELETE {{baseUrl}}/actividades/{{actEliminar.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:338:20)
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:338:20)
+
+---------------------
+
+=== 3.8 El detalle ya no existe -> esperado 404 ===
+
+GET {{baseUrl}}/actividades/{{actEliminar.response.body.$._id}}
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:342:20)
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:342:20)
+
+---------------------
+
+=== 3.9 No aparece en la busqueda -> esperado: ninguna entrada llamada "QA Para eliminar" ===
+
+GET http://localhost:5000/api/actividades?disciplina=teatro
+=> 200 (63 ms, 244 B)
+
+---------------------
+
+=== 3.10 Mis reservas del participante 1 -> esperado 200: la reserva figura "cancelada" y su actividad con "estado": "eliminada" ===
+
+GET {{baseUrl}}/reservas/mis-reservas
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:349:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:349:40)
+
+---------------------
+
+=== 3.11 Inscritos de una actividad eliminada -> esperado 404 ===
+
+GET {{baseUrl}}/reservas/actividad/{{actEliminar.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:352:20)
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:352:20)
+
+---------------------
+
+=== 3.12 Eliminar de nuevo -> esperado 404 ===
+
+DELETE {{baseUrl}}/actividades/{{actEliminar.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:356:20)
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:356:20)
+
+---------------------
+
+=== 3.13 Reservar una actividad eliminada -> esperado 404 ===
+
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{loginPart2.response.body.$.token}}
+Content-Type: application/json
+
+{ "actividadId": "{{actEliminar.response.body.$._id}}" }
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:364:20)
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:364:20)
+
+---------------------
+
+=== 3.14 Editar una actividad eliminada -> esperado 404 ===
+
+PUT {{baseUrl}}/actividades/{{actEliminar.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+Content-Type: application/json
+
+{ "precio": 1000 }
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:367:20)
+[-] actEliminar is not defined (ReferenceError: actEliminar is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:367:20)
+
+---------------------
+
+=== 4.1 Token inventado -> esperado 401 "Token invalido o expirado" ===
+
+GET http://localhost:5000/api/actividades/mis-actividades
+=> 401 (1 ms, 256 B)
+
+---------------------
+
+=== 4.2 Encabezado sin la palabra Bearer -> esperado 401 "Token no proporcionado" ===
+
+GET {{baseUrl}}/actividades/mis-actividades
+Authorization: {{loginOrg.response.body.$.token}}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:383:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:383:38)
+
+---------------------
+
+=== 5.1 Eliminar la actividad de visitas -> esperado 200 ===
+
+DELETE {{baseUrl}}/actividades/{{actVisitas.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+[-] actVisitas is not defined (ReferenceError: actVisitas is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:390:20)
+[-] actVisitas is not defined (ReferenceError: actVisitas is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:390:20)
+
+---------------------
+
+=== 5.2 Eliminar el borrador de visitas -> esperado 200 ===
+
+DELETE {{baseUrl}}/actividades/{{actBorradorVisitas.response.body.$._id}}
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+[-] actBorradorVisitas is not defined (ReferenceError: actBorradorVisitas is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:394:20)
+[-] actBorradorVisitas is not defined (ReferenceError: actBorradorVisitas is not defined - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:394:20)
+
+---------------------
+
+=== 5.3 Lo que queda de las pruebas del organizador QA -> esperado 200: actividades "QA ..." de los archivos 1 y 2 para borrar desde el panel ===
+
+GET {{baseUrl}}/actividades/mis-actividades
+Authorization: Bearer {{loginOrg.response.body.$.token}}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:399:38)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:399:38)
+
+---------------------
+
+=== 6.1 Perfil sin token -> esperado 401 ===
+
+GET http://localhost:5000/api/perfil
+=> 401 (1 ms, 252 B)
+
+---------------------
+
+=== 6.2 Mi perfil -> esperado 200: RUT enmascarado (13.***.***-6 style), sin passwordHash ===
+
+GET {{baseUrl}}/perfil
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:410:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:410:40)
+
+---------------------
+
+=== 6.3 Editar nombre, telefono y comuna -> esperado 200 ===
+
+PUT {{baseUrl}}/perfil
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "nombre": "QA Participante Uno", "telefono": "+56 9 8765 4321", "comuna": "Providencia" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:415:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:415:40)
+
+---------------------
+
+=== 6.4 Telefono invalido -> esperado 400 ===
+
+PUT {{baseUrl}}/perfil
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "telefono": "123" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:422:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:422:40)
+
+---------------------
+
+=== 6.5 Nombre vacio -> esperado 400 ===
+
+PUT {{baseUrl}}/perfil
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "nombre": "   " }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:429:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:429:40)
+
+---------------------
+
+=== 6.6 Sin cambios -> esperado 400 ===
+
+PUT {{baseUrl}}/perfil
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{}
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:436:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:436:40)
+
+---------------------
+
+=== 6.7 Intentar cambiar rol, correo o RUT -> esperado 400 "No hay cambios para guardar" (esos campos se ignoran) ===
+
+PUT {{baseUrl}}/perfil
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "rol": "organizador", "email": "otro@solee.com", "rut": "11.111.111-1" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:443:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:443:40)
+
+---------------------
+
+=== 6.8 Contrasena actual incorrecta -> esperado 400 ===
+
+PUT {{baseUrl}}/perfil/contrasena
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actual": "ClaveMala1", "nueva": "Nueva12345", "confirmar": "Nueva12345" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:450:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:450:40)
+
+---------------------
+
+=== 6.9 Contrasena nueva debil -> esperado 400 ===
+
+PUT {{baseUrl}}/perfil/contrasena
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actual": "{{clave}}", "nueva": "abc", "confirmar": "abc" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:457:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:457:40)
+
+---------------------
+
+=== 6.10 Las nuevas no coinciden -> esperado 400 ===
+
+PUT {{baseUrl}}/perfil/contrasena
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actual": "{{clave}}", "nueva": "Nueva12345", "confirmar": "Nueva54321" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:464:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:464:40)
+
+---------------------
+
+=== 6.11 Misma contrasena que la actual -> esperado 400 ===
+
+PUT {{baseUrl}}/perfil/contrasena
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actual": "{{clave}}", "nueva": "{{clave}}", "confirmar": "{{clave}}" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:471:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:471:40)
+
+---------------------
+
+=== 6.12 Cambio valido -> esperado 200 ===
+
+PUT {{baseUrl}}/perfil/contrasena
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actual": "{{clave}}", "nueva": "Nueva12345", "confirmar": "Nueva12345" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:478:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:478:40)
+
+---------------------
+
+=== 6.13 La clave anterior ya no sirve -> esperado 401 ===
+
+POST http://localhost:5000/api/auth/login
+=> 200 (290 ms, 647 B)
+
+---------------------
+
+=== 6.14 Volver a la clave original (deja la cuenta como estaba) -> esperado 200 ===
+
+PUT {{baseUrl}}/perfil/contrasena
+Authorization: Bearer {{loginPart1.response.body.$.token}}
+Content-Type: application/json
+
+{ "actual": "Nueva12345", "nueva": "{{clave}}", "confirmar": "{{clave}}" }
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:491:40)
+[-] Cannot read properties of undefined (reading 'body') (TypeError: Cannot read properties of undefined (reading 'body') - Object.userJS (C:\Users\fepiz\Debora\Proyectos Ing Software\soli-app\backend\pruebas\03-analitica-notificaciones-y-limpieza.http:491:40)
+
+---------------------
+
+=== 6.15 Login con la clave original -> esperado 200 ===
+
+POST http://localhost:5000/api/auth/login
+=> 200 (289 ms, 647 B)
+
+196 requests processed (51 succeeded, 145 errored)
