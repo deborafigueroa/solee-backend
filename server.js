@@ -13,7 +13,16 @@ const perfilRoutes = require("./routes/perfilRoutes");
 
 const app = express();
 
-app.use(cors());
+// Detrás del proxy de Render, para que req.ip sea la IP real de la persona
+app.set("trust proxy", 1);
+
+// CORS: en producción solo se aceptan los orígenes de CORS_ORIGINS (separados por coma).
+// Si la variable no existe (desarrollo local), se acepta cualquier origen.
+const origenesPermitidos = (process.env.CORS_ORIGINS || "")
+  .split(",")
+  .map((o) => o.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+app.use(cors({ origin: origenesPermitidos.length ? origenesPermitidos : true }));
 app.use(express.json());
 
 // Conexión a MongoDB
@@ -31,12 +40,16 @@ app.use("/api/resenas", resenaRoutes);
 app.use("/api/analiticas", analiticaRoutes);
 app.use("/api/perfil", perfilRoutes);
 
-// Ruta de prueba
+// Ruta de prueba (también la usa el monitoreo)
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", message: "Servidor Solee funcionando" });
+  res.json({
+    status: "ok",
+    message: "Servidor Solee funcionando",
+    bd: mongoose.connection.readyState === 1 ? "conectada" : "desconectada",
+  });
 });
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
-  console.log(` Servidor corriendo en http://localhost:${PORT}`);
+  console.log(`Servidor corriendo en el puerto ${PORT}`);
 });
