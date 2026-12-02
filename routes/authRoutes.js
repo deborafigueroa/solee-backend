@@ -1,6 +1,5 @@
 const express = require("express");
 const router = express.Router();
-const { registrar, login } = require("../controllers/authController");
 const { registrar, login, cambiarRol } = require("../controllers/authController");
 const { verificarToken } = require("../middleware/auth");
 

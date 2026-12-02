@@ -51,7 +51,6 @@ const registrar = async (req, res) => {
         return res.status(403).json({ mensaje: "Código de invitación inválido. El registro de organizadores es por invitación." });
       }
     }
-
     if (!["persona", "organizacion"].includes(tipoCuenta)) {
       return res.status(400).json({ mensaje: "Tipo de cuenta inválido" });
     }
@@ -167,13 +166,14 @@ const login = async (req, res) => {
     res.status(200).json({
       mensaje: "Login exitoso",
       token: generarToken(usuario),
-      usuario: usuarioPublico(usuario)
+      usuario: usuarioPublico(usuario),
     });
   } catch (error) {
     console.error("Error en login:", error);
     res.status(500).json({ mensaje: "Error interno del servidor" });
   }
 };
+
 // POST /api/auth/cambiar-rol (requiere token)
 const cambiarRol = async (req, res) => {
   try {
